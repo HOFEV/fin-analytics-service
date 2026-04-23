@@ -24,8 +24,8 @@ public class BondEntity {
     @Column(name = "isin")
     private String isin;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "issuer_id", nullable = false)
+    @ManyToOne(fetch = FetchType.LAZY, optional = true)
+    @JoinColumn(name = "issuer_id")
     private IssuerEntity issuer;
 
     @Column(name = "currency", nullable = false)

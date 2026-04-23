@@ -7,10 +7,44 @@ import org.springframework.web.client.RestClient;
 @Component
 public class MoexIssClient {
 
+    private static final String BOND_COLUMNS = String.join(",",
+            "SECID",
+            "BOARDID",
+            "SHORTNAME",
+            "SECNAME",
+            "PREVWAPRICE",
+            "YIELDATPREVWAPRICE",
+            "COUPONVALUE",
+            "PREVPRICE",
+            "LOTSIZE",
+            "FACEVALUE",
+            "STATUS",
+            "MATDATE",
+            "COUPONPERIOD",
+            "PREVLEGALCLOSEPRICE",
+            "ISIN",
+            "CURRENCYID",
+            "COUPONPERCENT",
+            "BONDTYPE"
+    );
+
     private final RestClient moexIssRestClient;
 
     public MoexIssClient(@Qualifier("moexIssRestClient") RestClient moexIssRestClient) {
         this.moexIssRestClient = moexIssRestClient;
+    }
+
+    public String fetchBondSecuritiesPageXml(int start) {
+        return moexIssRestClient.get()
+                .uri(uriBuilder -> uriBuilder
+                        .path("/iss/engines/stock/markets/bonds/securities.xml")
+                        .queryParam("iss.meta", "off")
+                        .queryParam("iss.only", "securities")
+                        .queryParam("securities.columns", BOND_COLUMNS)
+                        .queryParam("start", start)
+                        .build())
+                .retrieve()
+                .body(String.class);
     }
 
     public String fetchBondSecuritiesColumnsXml() {
