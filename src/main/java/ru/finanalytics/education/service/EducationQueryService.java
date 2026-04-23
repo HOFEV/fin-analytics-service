@@ -1,13 +1,16 @@
 package ru.finanalytics.education.service;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import ru.finanalytics.common.api.PageResponse;
 import ru.finanalytics.common.exception.ResourceNotFoundException;
 import ru.finanalytics.education.dto.EducationArticleDetailsResponse;
 import ru.finanalytics.education.dto.EducationArticlePreviewResponse;
+import ru.finanalytics.education.dto.EducationArticleSearchCriteria;
 import ru.finanalytics.education.entity.EducationArticleEntity;
 import ru.finanalytics.education.repository.EducationArticleRepository;
-
-import java.util.List;
+import ru.finanalytics.education.repository.EducationArticleSpecifications;
 
 @Service
 public class EducationQueryService {
@@ -18,11 +21,15 @@ public class EducationQueryService {
         this.educationArticleRepository = educationArticleRepository;
     }
 
-    public List<EducationArticlePreviewResponse> getAllArticles() {
-        return educationArticleRepository.findAllByOrderByIdAsc()
-                .stream()
-                .map(this::toPreviewResponse)
-                .toList();
+    public PageResponse<EducationArticlePreviewResponse> searchArticles(
+            EducationArticleSearchCriteria criteria,
+            Pageable pageable
+    ) {
+        Page<EducationArticlePreviewResponse> page = educationArticleRepository
+                .findAll(EducationArticleSpecifications.withFilters(criteria), pageable)
+                .map(this::toPreviewResponse);
+
+        return PageResponse.from(page);
     }
 
     public EducationArticleDetailsResponse getArticleBySlug(String slug) {

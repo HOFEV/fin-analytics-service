@@ -1,13 +1,16 @@
 package ru.finanalytics.catalog.bond.service;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import ru.finanalytics.catalog.bond.dto.BondDetailsResponse;
 import ru.finanalytics.catalog.bond.dto.BondListItemResponse;
+import ru.finanalytics.catalog.bond.dto.BondSearchCriteria;
 import ru.finanalytics.catalog.bond.entity.BondEntity;
 import ru.finanalytics.catalog.bond.repository.BondRepository;
+import ru.finanalytics.catalog.bond.repository.BondSpecifications;
+import ru.finanalytics.common.api.PageResponse;
 import ru.finanalytics.common.exception.ResourceNotFoundException;
-
-import java.util.List;
 
 @Service
 public class BondQueryService {
@@ -18,11 +21,12 @@ public class BondQueryService {
         this.bondRepository = bondRepository;
     }
 
-    public List<BondListItemResponse> getAllBonds() {
-        return bondRepository.findAllByOrderByIdAsc()
-                .stream()
-                .map(this::toListItemResponse)
-                .toList();
+    public PageResponse<BondListItemResponse> searchBonds(BondSearchCriteria criteria, Pageable pageable) {
+        Page<BondListItemResponse> page = bondRepository
+                .findAll(BondSpecifications.withFilters(criteria), pageable)
+                .map(this::toListItemResponse);
+
+        return PageResponse.from(page);
     }
 
     public BondDetailsResponse getBondById(Long id) {

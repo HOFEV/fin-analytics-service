@@ -1,13 +1,16 @@
 package ru.finanalytics.catalog.gold.service;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import ru.finanalytics.catalog.gold.dto.GoldFundDetailsResponse;
 import ru.finanalytics.catalog.gold.dto.GoldFundListItemResponse;
+import ru.finanalytics.catalog.gold.dto.GoldFundSearchCriteria;
 import ru.finanalytics.catalog.gold.entity.GoldFundEntity;
 import ru.finanalytics.catalog.gold.repository.GoldFundRepository;
+import ru.finanalytics.catalog.gold.repository.GoldFundSpecifications;
+import ru.finanalytics.common.api.PageResponse;
 import ru.finanalytics.common.exception.ResourceNotFoundException;
-
-import java.util.List;
 
 @Service
 public class GoldFundQueryService {
@@ -18,11 +21,12 @@ public class GoldFundQueryService {
         this.goldFundRepository = goldFundRepository;
     }
 
-    public List<GoldFundListItemResponse> getAllGoldFunds() {
-        return goldFundRepository.findAllByOrderByIdAsc()
-                .stream()
-                .map(this::toListItemResponse)
-                .toList();
+    public PageResponse<GoldFundListItemResponse> searchGoldFunds(GoldFundSearchCriteria criteria, Pageable pageable) {
+        Page<GoldFundListItemResponse> page = goldFundRepository
+                .findAll(GoldFundSpecifications.withFilters(criteria), pageable)
+                .map(this::toListItemResponse);
+
+        return PageResponse.from(page);
     }
 
     public GoldFundDetailsResponse getGoldFundById(Long id) {
