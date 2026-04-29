@@ -60,6 +60,7 @@ public class BondQueryService {
                 bond.getIssuer() != null ? bond.getIssuer().getName() : null,
                 bond.getNominalValue(),
                 bond.getCurrentPrice(),
+                bond.getLotSize(),
                 bond.getCouponType().name(),
                 bond.getCouponPercent(),
                 bond.getCouponFrequencyPerYear(),

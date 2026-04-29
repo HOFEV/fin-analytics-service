@@ -1,13 +1,13 @@
-package ru.finanalytics.catalog.gold.controller;
+package ru.finanalytics.catalog.fund.controller;
 
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.web.bind.annotation.*;
-import ru.finanalytics.catalog.gold.dto.GoldFundDetailsResponse;
-import ru.finanalytics.catalog.gold.dto.GoldFundListItemResponse;
-import ru.finanalytics.catalog.gold.dto.GoldFundSearchCriteria;
-import ru.finanalytics.catalog.gold.service.GoldFundQueryService;
+import ru.finanalytics.catalog.fund.dto.FundDetailsResponse;
+import ru.finanalytics.catalog.fund.dto.FundListItemResponse;
+import ru.finanalytics.catalog.fund.dto.FundSearchCriteria;
+import ru.finanalytics.catalog.fund.service.FundQueryService;
 import ru.finanalytics.common.api.PageResponse;
 import ru.finanalytics.common.util.PageableUtils;
 
@@ -15,8 +15,8 @@ import java.math.BigDecimal;
 import java.util.Set;
 
 @RestController
-@RequestMapping("/api/gold-funds")
-public class GoldFundController {
+@RequestMapping("/api/funds")
+public class FundController {
 
     private static final Set<String> ALLOWED_SORT_FIELDS = Set.of(
             "id",
@@ -28,21 +28,21 @@ public class GoldFundController {
             "lastMarketDataAt"
     );
 
-    private final GoldFundQueryService goldFundQueryService;
+    private final FundQueryService fundQueryService;
 
-    public GoldFundController(GoldFundQueryService goldFundQueryService) {
-        this.goldFundQueryService = goldFundQueryService;
+    public FundController(FundQueryService fundQueryService) {
+        this.fundQueryService = fundQueryService;
     }
 
     @GetMapping
-    public PageResponse<GoldFundListItemResponse> getGoldFunds(
+    public PageResponse<FundListItemResponse> getFunds(
             @RequestParam(required = false) BigDecimal minPrice,
             @RequestParam(required = false) BigDecimal maxPrice,
             @RequestParam(required = false) BigDecimal minReturn1y,
             @RequestParam(required = false) BigDecimal maxReturn1y,
             @PageableDefault(size = 20, sort = "id") Pageable pageable
     ) {
-        GoldFundSearchCriteria criteria = new GoldFundSearchCriteria(
+        FundSearchCriteria criteria = new FundSearchCriteria(
                 minPrice,
                 maxPrice,
                 minReturn1y,
@@ -55,11 +55,11 @@ public class GoldFundController {
                 Sort.by(Sort.Direction.ASC, "id")
         );
 
-        return goldFundQueryService.searchGoldFunds(criteria, safePageable);
+        return fundQueryService.searchFunds(criteria, safePageable);
     }
 
     @GetMapping("/{id}")
-    public GoldFundDetailsResponse getGoldFundById(@PathVariable Long id) {
-        return goldFundQueryService.getGoldFundById(id);
+    public FundDetailsResponse getFundById(@PathVariable Long id) {
+        return fundQueryService.getFundById(id);
     }
 }
