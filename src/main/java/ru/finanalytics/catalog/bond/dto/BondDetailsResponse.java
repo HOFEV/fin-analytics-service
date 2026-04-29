@@ -12,6 +12,7 @@ public record BondDetailsResponse(
         String issuerName,
         BigDecimal nominalValue,
         BigDecimal currentPrice,
+        Integer lotSize,
         String couponType,
         BigDecimal couponPercent,
         Integer couponFrequencyPerYear,

@@ -216,12 +216,20 @@ public class BondMarketDataRefreshService {
             bond.setExternalId(row.secId());
             bond.setLastMarketDataAt(now);
             bond.setUpdatedAt(now);
+            bond.setLotSize(resolveLotSize(row.lotSize()));
 
             toSave.add(bond);
         }
 
         bondRepository.saveAll(toSave);
         return toSave.size();
+    }
+
+    private Integer resolveLotSize(Integer lotSize) {
+        if (lotSize == null || lotSize < 1) {
+            return 1;
+        }
+        return lotSize;
     }
 
     private String resolveBondName(MoexBondRawRecord row) {

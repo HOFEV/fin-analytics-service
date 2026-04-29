@@ -21,6 +21,9 @@ public class BondEntity {
     @Column(name = "ticker", nullable = false, unique = true)
     private String ticker;
 
+    @Column(name = "lot_size", nullable = false)
+    private Integer lotSize;
+
     @Column(name = "isin")
     private String isin;
 
@@ -86,6 +89,10 @@ public class BondEntity {
 
     public String getName() {
         return name;
+    }
+
+    public Integer getLotSize() {
+        return lotSize;
     }
 
     public String getTicker() {
@@ -174,6 +181,10 @@ public class BondEntity {
 
     public void setTicker(String ticker) {
         this.ticker = ticker;
+    }
+
+    public void setLotSize(Integer lotSize) {
+        this.lotSize = lotSize;
     }
 
     public void setIsin(String isin) {
