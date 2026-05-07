@@ -29,18 +29,21 @@ public class FundMarketDataRefreshService {
     private final MoexIssClient moexIssClient;
     private final MoexFundMarketSnapshotXmlParser parser;
     private final MarketDataRefreshLogRepository refreshLogRepository;
+    private final MoexFundDailyCandlesXmlParser candlesParser;
 
     public FundMarketDataRefreshService(
             FundWhitelistRepository fundWhitelistRepository,
             FundRepository fundRepository,
             MoexIssClient moexIssClient,
             MoexFundMarketSnapshotXmlParser parser,
+            MoexFundDailyCandlesXmlParser candlesParser,
             MarketDataRefreshLogRepository refreshLogRepository
     ) {
         this.fundWhitelistRepository = fundWhitelistRepository;
         this.fundRepository = fundRepository;
         this.moexIssClient = moexIssClient;
         this.parser = parser;
+        this.candlesParser = candlesParser;
         this.refreshLogRepository = refreshLogRepository;
     }
 
@@ -89,7 +92,8 @@ public class FundMarketDataRefreshService {
                 fund.setTicker(entry.getRequestedCode());
                 fund.setCurrency("RUB");
                 fund.setCurrentPrice(scaleMoney(currentPrice));
-                fund.setReturn1yPercent(null);
+                BigDecimal return1yPercent = calculateReturn1yPercent(snapshot, currentPrice);
+                fund.setReturn1yPercent(return1yPercent);
                 fund.setMinInvestmentAmount(scaleMoney(minInvestmentAmount));
                 fund.setDescription(buildDescription(entry, snapshot));
                 fund.setSource("MOEX_ISS");
@@ -126,6 +130,48 @@ public class FundMarketDataRefreshService {
             refreshLogRepository.save(log);
             throw ex;
         }
+    }
+
+    private BigDecimal calculateReturn1yPercent(MoexFundMarketSnapshot snapshot, BigDecimal currentPrice) {
+        if (snapshot.boardId() == null || snapshot.boardId().isBlank()) {
+            return null;
+        }
+
+        LocalDateTime now = LocalDateTime.now();
+        String targetDate = now.minusYears(1).toLocalDate().toString();
+        String from = now.minusYears(1).minusDays(7).toLocalDate().toString();
+        String till = now.minusYears(1).plusDays(7).toLocalDate().toString();
+
+        String xml = moexIssClient.fetchFundDailyCandlesXml(snapshot.boardId(), snapshot.secid(), from, till);
+        List<ru.finanalytics.marketdata.fund.model.MoexDailyCandle> candles = candlesParser.parse(xml);
+
+        if (candles.isEmpty()) {
+            return null;
+        }
+
+        ru.finanalytics.marketdata.fund.model.MoexDailyCandle nearest = findNearestCandle(candles, targetDate);
+        if (nearest == null || nearest.close() == null || nearest.close().compareTo(BigDecimal.ZERO) <= 0) {
+            return null;
+        }
+
+        return currentPrice
+                .subtract(nearest.close())
+                .divide(nearest.close(), 8, RoundingMode.HALF_UP)
+                .multiply(BigDecimal.valueOf(100))
+                .setScale(4, RoundingMode.HALF_UP);
+    }
+
+    private ru.finanalytics.marketdata.fund.model.MoexDailyCandle findNearestCandle(
+            List<ru.finanalytics.marketdata.fund.model.MoexDailyCandle> candles,
+            String targetDate
+    ) {
+        java.time.LocalDate target = java.time.LocalDate.parse(targetDate);
+
+        return candles.stream()
+                .min(Comparator.comparingLong(candle ->
+                        Math.abs(java.time.temporal.ChronoUnit.DAYS.between(candle.beginDate(), target))
+                ))
+                .orElse(null);
     }
 
     private boolean isSupported(MoexFundMarketSnapshot snapshot) {

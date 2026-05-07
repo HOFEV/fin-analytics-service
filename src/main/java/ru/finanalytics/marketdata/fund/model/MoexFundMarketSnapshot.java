@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 
 public record MoexFundMarketSnapshot(
         String secid,
+        String boardId,
         String shortName,
         String secName,
         String isin,

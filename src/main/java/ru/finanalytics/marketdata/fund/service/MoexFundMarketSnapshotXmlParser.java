@@ -36,6 +36,7 @@ public class MoexFundMarketSnapshotXmlParser {
 
             return new MoexFundMarketSnapshot(
                     attr(securitiesRow, "SECID"),
+                    attr(securitiesRow, "BOARDID"),
                     attr(securitiesRow, "SHORTNAME"),
                     attr(securitiesRow, "SECNAME"),
                     attr(securitiesRow, "ISIN"),
