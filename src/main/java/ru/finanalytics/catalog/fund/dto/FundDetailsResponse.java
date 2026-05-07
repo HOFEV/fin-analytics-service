@@ -1,9 +1,9 @@
-package ru.finanalytics.catalog.gold.dto;
+package ru.finanalytics.catalog.fund.dto;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
-public record GoldFundDetailsResponse(
+public record FundDetailsResponse(
         Long id,
         String name,
         String ticker,

@@ -60,4 +60,39 @@ public class MoexIssClient {
                 .retrieve()
                 .body(String.class);
     }
+
+    public String fetchSecuritySpecificationXml(String securityCode) {
+        return moexIssRestClient.get()
+                .uri(uriBuilder -> uriBuilder
+                        .path("/iss/securities/{security}.xml")
+                        .build(securityCode))
+                .retrieve()
+                .body(String.class);
+    }
+
+    public String fetchFundMarketSnapshotXml(String moexSecid) {
+        return moexIssRestClient.get()
+                .uri(uriBuilder -> uriBuilder
+                        .path("/iss/engines/stock/markets/shares/securities/{security}.xml")
+                        .queryParam("iss.meta", "off")
+                        .queryParam("iss.only", "securities,marketdata,marketdata_yields")
+                        .queryParam("marketprice_board", "1")
+                        .build(moexSecid))
+                .retrieve()
+                .body(String.class);
+    }
+
+    public String fetchFundDailyCandlesXml(String boardId, String moexSecid, String from, String till) {
+        return moexIssRestClient.get()
+                .uri(uriBuilder -> uriBuilder
+                        .path("/iss/engines/stock/markets/shares/boards/{board}/securities/{security}/candles.xml")
+                        .queryParam("iss.meta", "off")
+                        .queryParam("iss.only", "candles")
+                        .queryParam("interval", "24")
+                        .queryParam("from", from)
+                        .queryParam("till", till)
+                        .build(boardId, moexSecid))
+                .retrieve()
+                .body(String.class);
+    }
 }

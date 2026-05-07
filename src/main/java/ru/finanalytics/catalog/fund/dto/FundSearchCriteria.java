@@ -1,8 +1,8 @@
-package ru.finanalytics.catalog.gold.dto;
+package ru.finanalytics.catalog.fund.dto;
 
 import java.math.BigDecimal;
 
-public record GoldFundSearchCriteria(
+public record FundSearchCriteria(
         BigDecimal minPrice,
         BigDecimal maxPrice,
         BigDecimal minReturn1y,

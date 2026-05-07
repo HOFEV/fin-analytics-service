@@ -1,4 +1,4 @@
-package ru.finanalytics.catalog.gold.entity;
+package ru.finanalytics.catalog.fund.entity;
 
 import jakarta.persistence.*;
 
@@ -6,8 +6,8 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "gold_funds")
-public class GoldFundEntity {
+@Table(name = "funds")
+public class FundEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -49,7 +49,7 @@ public class GoldFundEntity {
     @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
 
-    public GoldFundEntity() {
+    public FundEntity() {
     }
 
     public Long getId() {
