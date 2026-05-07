@@ -98,4 +98,59 @@ public class FundMoexDebugService {
         }
         return body.substring(0, PREVIEW_LIMIT) + "\n...TRUNCATED...";
     }
+
+    public RawPayloadPreviewResponse fetchFundMarketSnapshotPreview(String requestedCode) {
+        FundWhitelistEntity whitelistEntry = fundWhitelistRepository.findByRequestedCodeIgnoreCase(requestedCode)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Fund whitelist entry with requestedCode=" + requestedCode + " not found"
+                ));
+
+        if (whitelistEntry.getMoexSecid() == null || whitelistEntry.getMoexSecid().isBlank()) {
+            throw new BusinessRuleException(
+                    "Fund whitelist entry with requestedCode=" + requestedCode + " has no resolved moexSecid"
+            );
+        }
+
+        MarketDataRefreshLogEntity log = new MarketDataRefreshLogEntity();
+        log.setAssetType(RefreshAssetType.FUNDS);
+        log.setSource(RefreshSource.MOEX_ISS);
+        log.setStatus(RefreshStatus.STARTED);
+        log.setStartedAt(LocalDateTime.now());
+        log.setMessage("Started fund market snapshot fetch for requestedCode=" + requestedCode
+                + ", moexSecid=" + whitelistEntry.getMoexSecid());
+
+        log = refreshLogRepository.save(log);
+
+        try {
+            String body = moexIssClient.fetchFundMarketSnapshotXml(whitelistEntry.getMoexSecid());
+
+            log.setStatus(RefreshStatus.SUCCESS);
+            log.setFinishedAt(LocalDateTime.now());
+            log.setUpdatedItemsCount(0);
+            log.setMessage("Fund market snapshot fetch completed successfully for requestedCode=" + requestedCode
+                    + ", moexSecid=" + whitelistEntry.getMoexSecid()
+                    + ", bodyLength=" + body.length());
+
+            refreshLogRepository.save(log);
+
+            return new RawPayloadPreviewResponse(
+                    log.getId(),
+                    log.getSource().name(),
+                    "fund-market-" + whitelistEntry.getMoexSecid(),
+                    body.length(),
+                    truncate(body),
+                    log.getFinishedAt()
+            );
+        } catch (RuntimeException ex) {
+            log.setStatus(RefreshStatus.FAILED);
+            log.setFinishedAt(LocalDateTime.now());
+            log.setUpdatedItemsCount(0);
+            log.setMessage("Fund market snapshot fetch failed for requestedCode=" + requestedCode
+                    + ", moexSecid=" + whitelistEntry.getMoexSecid()
+                    + ", reason=" + ex.getMessage());
+
+            refreshLogRepository.save(log);
+            throw ex;
+        }
+    }
 }

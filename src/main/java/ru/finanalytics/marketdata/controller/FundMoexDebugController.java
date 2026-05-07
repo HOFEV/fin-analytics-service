@@ -21,4 +21,9 @@ public class FundMoexDebugController {
     public RawPayloadPreviewResponse getFundSpecification(@PathVariable String requestedCode) {
         return fundMoexDebugService.fetchFundSpecificationPreview(requestedCode);
     }
+
+    @GetMapping("/{requestedCode}/market")
+    public RawPayloadPreviewResponse getFundMarketSnapshot(@PathVariable String requestedCode) {
+        return fundMoexDebugService.fetchFundMarketSnapshotPreview(requestedCode);
+    }
 }

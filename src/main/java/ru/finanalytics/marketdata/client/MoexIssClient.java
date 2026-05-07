@@ -69,4 +69,16 @@ public class MoexIssClient {
                 .retrieve()
                 .body(String.class);
     }
+
+    public String fetchFundMarketSnapshotXml(String moexSecid) {
+        return moexIssRestClient.get()
+                .uri(uriBuilder -> uriBuilder
+                        .path("/iss/engines/stock/markets/shares/securities/{security}.xml")
+                        .queryParam("iss.meta", "off")
+                        .queryParam("iss.only", "securities,marketdata,marketdata_yields")
+                        .queryParam("marketprice_board", "1")
+                        .build(moexSecid))
+                .retrieve()
+                .body(String.class);
+    }
 }
