@@ -60,4 +60,13 @@ public class MoexIssClient {
                 .retrieve()
                 .body(String.class);
     }
+
+    public String fetchSecuritySpecificationXml(String securityCode) {
+        return moexIssRestClient.get()
+                .uri(uriBuilder -> uriBuilder
+                        .path("/iss/securities/{security}.xml")
+                        .build(securityCode))
+                .retrieve()
+                .body(String.class);
+    }
 }
