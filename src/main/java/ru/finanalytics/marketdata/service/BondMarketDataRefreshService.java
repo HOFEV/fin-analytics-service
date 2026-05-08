@@ -16,7 +16,9 @@ import ru.finanalytics.marketdata.repository.MarketDataRefreshLogRepository;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -196,6 +198,7 @@ public class BondMarketDataRefreshService {
 
             BigDecimal currentPrice = calculateCurrentPrice(row);
             BigDecimal minInvestmentAmount = calculateMinInvestmentAmount(currentPrice, row.lotSize());
+            BigDecimal annualYieldPercent = resolveAnnualYieldPercent(row, currentPrice);
 
             bond.setName(resolveBondName(row));
             bond.setTicker(row.secId());
@@ -209,7 +212,7 @@ public class BondMarketDataRefreshService {
             bond.setCouponFrequencyPerYear(deriveCouponFrequencyPerYear(row.couponPeriod()));
             bond.setMaturityDate(row.maturityDate());
             bond.setRiskRating(null);
-            bond.setAnnualYieldPercent(scaleNullablePercent(normalizeYield(row.yieldAtPrevWapPrice())));
+            bond.setAnnualYieldPercent(annualYieldPercent);
             bond.setMinInvestmentAmount(minInvestmentAmount);
             bond.setDescription(buildDescription(row));
             bond.setSource("MOEX_ISS");
@@ -230,6 +233,49 @@ public class BondMarketDataRefreshService {
             return 1;
         }
         return lotSize;
+    }
+
+    private BigDecimal resolveAnnualYieldPercent(MoexBondRawRecord row, BigDecimal currentPrice) {
+        if (row.faceValue() == null
+                || row.couponPercent() == null
+                || row.maturityDate() == null
+                || currentPrice == null
+                || currentPrice.compareTo(BigDecimal.ZERO) <= 0) {
+            return null;
+        }
+
+        BigDecimal annualCouponIncome = row.faceValue()
+                .multiply(row.couponPercent())
+                .divide(BigDecimal.valueOf(100), 8, RoundingMode.HALF_UP);
+
+        long daysToMaturity = ChronoUnit.DAYS.between(LocalDate.now(), row.maturityDate());
+
+        if (daysToMaturity <= 0) {
+            BigDecimal fallbackYield = annualCouponIncome
+                    .divide(currentPrice, 8, RoundingMode.HALF_UP)
+                    .multiply(BigDecimal.valueOf(100));
+
+            return scaleNullablePercent(fallbackYield);
+        }
+
+        BigDecimal yearsToMaturity = BigDecimal.valueOf(daysToMaturity)
+                .divide(BigDecimal.valueOf(365), 8, RoundingMode.HALF_UP);
+
+        if (yearsToMaturity.compareTo(BigDecimal.ZERO) <= 0) {
+            return null;
+        }
+
+        BigDecimal annualizedRedemptionEffect = row.faceValue()
+                .subtract(currentPrice)
+                .divide(yearsToMaturity, 8, RoundingMode.HALF_UP);
+
+        BigDecimal estimatedAnnualIncome = annualCouponIncome.add(annualizedRedemptionEffect);
+
+        BigDecimal yieldPercent = estimatedAnnualIncome
+                .divide(currentPrice, 8, RoundingMode.HALF_UP)
+                .multiply(BigDecimal.valueOf(100));
+
+        return scaleNullablePercent(yieldPercent);
     }
 
     private String resolveBondName(MoexBondRawRecord row) {
@@ -275,16 +321,6 @@ public class BondMarketDataRefreshService {
 
         int value = (int) Math.round(365.0 / couponPeriod);
         return Math.max(1, value);
-    }
-
-    private BigDecimal normalizeYield(BigDecimal yield) {
-        if (yield == null) {
-            return null;
-        }
-        if (yield.compareTo(BigDecimal.ZERO) == 0) {
-            return null;
-        }
-        return yield;
     }
 
     private String buildDescription(MoexBondRawRecord row) {
