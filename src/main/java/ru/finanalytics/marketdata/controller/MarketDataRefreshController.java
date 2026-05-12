@@ -5,26 +5,26 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import ru.finanalytics.marketdata.dto.MarketDataRefreshResponse;
 import ru.finanalytics.marketdata.fund.service.FundMarketDataRefreshService;
-import ru.finanalytics.marketdata.service.BondMarketDataRefreshService;
+import ru.finanalytics.marketdata.service.BondRefreshService;
 
 @RestController
 @RequestMapping("/api/market-data/refresh")
 public class MarketDataRefreshController {
 
-    private final BondMarketDataRefreshService bondMarketDataRefreshService;
+    private final BondRefreshService bondRefreshService;
     private final FundMarketDataRefreshService fundMarketDataRefreshService;
 
     public MarketDataRefreshController(
-            BondMarketDataRefreshService bondMarketDataRefreshService,
+            BondRefreshService bondRefreshService,
             FundMarketDataRefreshService fundMarketDataRefreshService
     ) {
-        this.bondMarketDataRefreshService = bondMarketDataRefreshService;
+        this.bondRefreshService = bondRefreshService;
         this.fundMarketDataRefreshService = fundMarketDataRefreshService;
     }
 
     @PostMapping("/bonds")
     public MarketDataRefreshResponse refreshBonds() {
-        return bondMarketDataRefreshService.refreshBondsFromMoex();
+        return bondRefreshService.refreshBondsAndRatings();
     }
 
     @PostMapping("/funds")

@@ -14,6 +14,13 @@ public record BondListItemResponse(
         LocalDate maturityDate,
         String riskRating,
         BigDecimal minInvestmentAmount,
-        LocalDateTime lastMarketDataAt
+        LocalDateTime lastMarketDataAt,
+
+        String creditRating,
+        String creditRatingAgency,
+        LocalDate creditRatingDate,
+        String creditRatingStatus,
+        String creditRatingSource,
+        LocalDateTime creditRatingCheckedAt
 ) {
 }

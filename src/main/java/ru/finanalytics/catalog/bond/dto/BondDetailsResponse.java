@@ -21,6 +21,13 @@ public record BondDetailsResponse(
         BigDecimal annualYieldPercent,
         BigDecimal minInvestmentAmount,
         String description,
-        LocalDateTime lastMarketDataAt
+        LocalDateTime lastMarketDataAt,
+
+        String creditRating,
+        String creditRatingAgency,
+        LocalDate creditRatingDate,
+        String creditRatingStatus,
+        String creditRatingSource,
+        LocalDateTime creditRatingCheckedAt
 ) {
 }
